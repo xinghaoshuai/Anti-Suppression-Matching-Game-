@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shape Match Card Game</title>
+    <!-- Load Google Fonts for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           CSS Variables & Base Reset
+           ========================================================================== */
+        :root {
+            --felt-bg: #1b4d3e;
+            --felt-dark: #113329;
+            --card-width: 110px;
+            --card-height: 152px;
+            --card-radius: 12px;
+            --card-back-primary: #1e3a8a;
+            --card-back-accent: #3b82f6;
+            --red-shape: #FF9999;
+            --green-shape: #99E5FF;
+            --gold-accent: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at center, var(--felt-bg) 0%, var(--felt-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            padding: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           Setup Menu Screen
+           ========================================================================== */
+        .setup-screen {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(15, 38, 31, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 24px;
+            padding: 32px 28px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+            text-align: center;
+            animation: fadeInScale 0.35s ease;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .setup-badge {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.16);
+            color: var(--gold-accent);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .setup-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.25;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .setup-desc {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            margin-bottom: 26px;
+            line-height: 1.45;
+        }
+
+        .setup-group {
+            text-align: left;
+            margin-bottom: 22px;
+        }
+
+        .setup-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .grid-select {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: #0f2922;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .grid-select:focus,
+        .grid-select:hover {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+        }
+
+        .difficulty-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .diff-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            padding: 12px 8px;
+            color: #e2e8f0;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .diff-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .diff-btn.active {
+            background: rgba(251, 191, 36, 0.18);
+            border-color: var(--gold-accent);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .diff-btn-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .diff-btn.active .diff-btn-title {
+            color: var(--gold-accent);
+        }
+
+        .diff-btn-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .diff-btn.active .diff-btn-sub {
+            color: #fef3c7;
+        }
+
+        .btn-start-game {
+            width: 100%;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: #111827;
+            border: none;
+            padding: 15px 24px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 1.15rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-start-game:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            filter: brightness(1.06);
+        }
+
+        .btn-start-game:active {
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           Gameplay Screen Header & Controls
+           ========================================================================== */
+        .game-screen {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 14px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .game-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .game-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            line-height: 1.25;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            text-align: left;
+        }
+
+        .mode-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fef08a;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.32);
+            padding: 10px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .stats-metrics {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-item {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            color: var(--gold-accent);
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .stats-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #111827;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-action.secondary {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+            filter: brightness(1.06);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           Dynamic Game Board Grid
+           ========================================================================== */
+        .board-container {
+            display: grid;
+            gap: 12px;
+            perspective: 1200px;
+            padding: 8px;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           Playing Card & 3D Flip Animation
+           ========================================================================== */
+        .card {
+            width: var(--card-width);
+            height: var(--card-height);
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: var(--card-radius);
+        }
+
+        .card:not(.flipped):not(.matched):hover {
+            transform: translateY(-4px);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+            cursor: default;
+        }
+
+        .card.matched {
+            transform: rotateY(180deg) scale(0.97);
+            cursor: default;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--card-radius);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        /* Classic Playing Card Back Pattern */
+        .card-back {
+            background-color: #ffffff;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-back-pattern {
+            width: 100%;
+            height: 100%;
+            border-radius: 7px;
+            border: 2px solid var(--card-back-primary);
+            background-color: var(--card-back-primary);
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0, rgba(255,255,255,0.12) 2px, transparent 2px, transparent 8px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0, rgba(255,255,255,0.12) 2px, transparent 2px, transparent 8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card-back-emblem {
+            width: 30%;
+            aspect-ratio: 1 / 1;
+            max-width: 34px;
+            min-width: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid var(--card-back-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+
+        .card-back-emblem::after {
+            content: "♦";
+            color: var(--card-back-primary);
+            font-size: clamp(10px, 1.8vw, 17px);
+        }
+
+        /* Playing Card Front */
+        .card-front {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            padding: 12%;
+        }
+
+        .card.matched .card-front {
+            box-shadow: 0 0 0 3px var(--gold-accent), 0 6px 14px rgba(0, 0, 0, 0.35);
+            background: #fffbeb;
+        }
+
+        /* Bottom-Left Suppression Check (Stacked R and L Boxes) */
+        .suppression-check {
+            position: absolute;
+            bottom: 5.5%;
+            left: 6.5%;
+            display: flex;
+            flex-direction: column;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            z-index: 2;
+            width: clamp(12px, 16%, 19px);
+        }
+
+        .supp-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: clamp(7px, calc(var(--card-width) * 0.11), 13px);
+            line-height: 1;
+            background-color: #ffffff;
+        }
+
+        .supp-box:first-child {
+            border-bottom: 1.5px solid #cbd5e1;
+        }
+
+        .supp-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: clamp(7px, calc(var(--card-width) * 0.11), 13px);
+            line-height: 1;
+            background-color: #ffffff;
+        }
+
+        .supp-box:first-child {
+            border-bottom: 1.5px solid #1e293b;
+        }
+
+        .supp-box.is-red {
+            color: var(--red-shape);
+        }
+
+        .supp-box.is-green {
+            color: var(--green-shape);
+        }
+
+        /* Center Graphic Containers by Difficulty */
+        .center-graphic {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Easy: 1 centered shape */
+        .layout-easy .shape-slot {
+            width: 64%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Medium: 2 distinct shapes stacked/diagonal cleanly */
+        .layout-medium {
+            flex-direction: column;
+            gap: 6%;
+        }
+
+        .layout-medium .shape-slot {
+            width: 44%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hard: 1 outer shape with 1 inner shape nested inside */
+        .layout-hard {
+            position: relative;
+        }
+
+        .layout-hard .outer-slot {
+            width: 78%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .layout-hard .inner-slot {
+            position: absolute;
+            width: 34%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Crisp white halo so opposite-color inner shape stands out sharply against outer shape */
+            filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 1.5px #ffffff);
+        }
+
+        .card.matched .center-graphic {
+            animation: pulseMatch 0.5s ease;
+        }
+
+        @keyframes pulseMatch {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        /* ==========================================================================
+           Win Overlay Modal
+           ========================================================================== */
+        .win-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 25, 20, 0.84);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .win-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .win-modal {
+            background: #ffffff;
+            color: #1e293b;
+            padding: 30px 26px;
+            border-radius: 22px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px) scale(0.95);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .win-overlay.visible .win-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .win-trophy {
+            font-size: 3.4rem;
+            margin-bottom: 8px;
+        }
+
+        .win-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .win-message {
+            font-size: 1rem;
+            color: #475569;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .win-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .win-modal .btn-action {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1.05rem;
+        }
+
+        .win-modal .btn-action.secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+            border: none;
+        }
+
+        /* ==========================================================================
+           Responsive Breakpoints for Mobile
+           ========================================================================== */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .setup-screen {
+                padding: 24px 18px;
+            }
+
+            .setup-title {
+                font-size: 1.4rem;
+            }
+
+            .game-title {
+                font-size: 1.05rem;
+            }
+
+            .stats-bar {
+                justify-content: center;
+                padding: 8px 12px;
+            }
+
+            .board-container {
+                gap: 7px;
+                padding: 4px;
+            }
+
+            .card-back {
+                padding: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         1. Setup Menu Screen
+         ====================================================================== -->
+    <section id="setup-screen" class="setup-screen" aria-label="Game Setup Menu">
+        <div class="setup-badge">Anti-Suppression Matching Cards!</div>
+        <h1 class="setup-title">Put on your Red Green glasses! Red over your right eye</h1>
+        <p class="setup-desc">
+            Pair each <strong>Red</strong> card with its matching <strong>Green</strong> card. Customize your deck below before dealing!
+        </p>
+
+        <!-- Amount of Cards Dropdown (Only even total grids from 2x2 to 6x6) -->
+        <div class="setup-group">
+            <label for="grid-size-select" class="setup-label">Amount of Cards (Grid Size)</label>
+            <select id="grid-size-select" class="grid-select">
+                <option value="2x2">2 × 2 — 4 Cards (2 Pairs)</option>
+                <option value="2x3">2 × 3 — 6 Cards (3 Pairs)</option>
+                <option value="3x4" selected>3 × 4 — 12 Cards (6 Pairs)</option>
+                <option value="4x4">4 × 4 — 16 Cards (8 Pairs)</option>
+                <option value="4x5">4 × 5 — 20 Cards (10 Pairs)</option>
+                <option value="5x6">5 × 6 — 30 Cards (15 Pairs)</option>
+                <option value="6x6">6 × 6 — 36 Cards (18 Pairs)</option>
+            </select>
+        </div>
+
+        <!-- Difficulty Selector Buttons -->
+        <div class="setup-group">
+            <span class="setup-label" id="difficulty-label">Difficulty</span>
+            <div class="difficulty-buttons" role="radiogroup" aria-labelledby="difficulty-label">
+                <button type="button" class="diff-btn active" data-difficulty="easy" role="radio" aria-checked="true">
+                    <span class="diff-btn-title">Easy</span>
+                    <span class="diff-btn-sub">1 Shape</span>
+                </button>
+                <button type="button" class="diff-btn" data-difficulty="medium" role="radio" aria-checked="false">
+                    <span class="diff-btn-title">Medium</span>
+                    <span class="diff-btn-sub">2 Shapes</span>
+                </button>
+                <button type="button" class="diff-btn" data-difficulty="hard" role="radio" aria-checked="false">
+                    <span class="diff-btn-title">Hard</span>
+                    <span class="diff-btn-sub">Nested Shape</span>
+                </button>
+            </div>
+        </div>
+
+        <button type="button" id="start-game-btn" class="btn-start-game">Deal Cards &amp; Start</button>
+    </section>
+
+    <!-- ======================================================================
+         2. Gameplay Screen
+         ====================================================================== -->
+    <section id="game-screen" class="game-screen hidden" aria-label="Active Game Screen">
+        <header class="game-header">
+            <div class="game-top-row">
+                <h2 class="game-title">Put on your Red Green glasses! Red over your right eye</h2>
+                <span id="active-mode-badge" class="mode-pill">3×4 • Easy</span>
+            </div>
+            
+            <div class="stats-bar">
+                <div class="stats-metrics">
+                    <div class="stat-item">
+                        <span>Moves:</span>
+                        <span id="move-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Pairs:</span>
+                        <span class="stat-value"><span id="match-count">0</span>/<span id="total-pairs">6</span></span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Time:</span>
+                        <span id="timer-display" class="stat-value">0:00</span>
+                    </div>
+                </div>
+                <div class="stats-actions">
+                    <button type="button" id="restart-btn" class="btn-action" aria-label="Reshuffle current deck">Reshuffle</button>
+                    <button type="button" id="open-menu-btn" class="btn-action secondary" aria-label="Return to Setup Menu">Setup Menu</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div id="game-board" class="board-container" role="grid" aria-label="Memory matching game board">
+                <!-- Cards dynamically generated here -->
+            </div>
+        </main>
+    </section>
+
+    <!-- ======================================================================
+         3. Victory Modal
+         ====================================================================== -->
+    <div id="win-overlay" class="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+        <div class="win-modal">
+            <div class="win-trophy">🏆</div>
+            <h2 id="win-title" class="win-title">All Pairs Matched!</h2>
+            <p class="win-message">
+                You matched all <strong id="final-pairs">6</strong> red &amp; green pairs in <strong id="final-moves">0</strong> moves (<strong id="final-time">0:00</strong>).
+            </p>
+            <div class="win-buttons">
+                <button type="button" id="play-again-btn" class="btn-action">Play Again (Same Settings)</button>
+                <button type="button" id="win-menu-btn" class="btn-action secondary">Back to Setup Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Shape Match Memory Card Game
+         * Supports even grids from 2x2 to 6x6 (up to 18 pairs), 18 custom vector shapes,
+         * and 3 difficulty layers (Easy: 1 shape, Medium: 2 shapes, Hard: nested shape).
+         */
+        (function () {
+            // Complete library of 18 shapes
+            const SHAPES = [
+                'triangle', 'circle', 'oval', 'square', 'star', 'diamond',
+                'parallelogram', 'pentagon', 'hexagon', 'crescent', 'rabbit',
+                'semicircle', 'heart', 'house', 'cone', 'donut', 'target', 'cross'
+            ];
+
+            const COLORS = {
+                red: '#FF9999',
+                green: '#99E5FF'
+            };
+
+            // Game Configuration & State
+            let selectedGrid = '3x4';
+            let selectedDifficulty = 'easy';
+            let rows = 3;
+            let cols = 4;
+            let totalPairs = 6;
+
+            let deck = [];
+            let flippedCards = [];
+            let matchedPairs = 0;
+            let moves = 0;
+            let lockBoard = false;
+            let timerInterval = null;
+            let secondsElapsed = 0;
+
+            // DOM Elements
+            const setupScreen = document.getElementById('setup-screen');
+            const gameScreen = document.getElementById('game-screen');
+            const gridSelect = document.getElementById('grid-size-select');
+            const diffButtons = document.querySelectorAll('.diff-btn');
+            const startGameBtn = document.getElementById('start-game-btn');
+
+            const activeModeBadge = document.getElementById('active-mode-badge');
+            const boardEl = document.getElementById('game-board');
+            const moveCountEl = document.getElementById('move-count');
+            const matchCountEl = document.getElementById('match-count');
+            const totalPairsEl = document.getElementById('total-pairs');
+            const timerDisplayEl = document.getElementById('timer-display');
+            const restartBtn = document.getElementById('restart-btn');
+            const openMenuBtn = document.getElementById('open-menu-btn');
+
+            const winOverlay = document.getElementById('win-overlay');
+            const finalPairsEl = document.getElementById('final-pairs');
+            const finalMovesEl = document.getElementById('final-moves');
+            const finalTimeEl = document.getElementById('final-time');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const winMenuBtn = document.getElementById('win-menu-btn');
+
+            /**
+             * Builds a deck of `numPairs` matching Red & Green card pairs and places
+             * each pair as far apart as possible on the (rows x cols) grid while
+             * keeping the exact positions randomized on every deal.
+             */
+            function createDeck(numPairs, difficulty, gridRows, gridCols) {
+                const pairConfigs = [];
+                const usedKeys = new Set();
+
+                if (difficulty === 'easy') {
+                    // Pick `numPairs` distinct single shapes
+                    const chosenShapes = shuffleArray(SHAPES).slice(0, numPairs);
+                    chosenShapes.forEach((shape) => {
+                        pairConfigs.push({
+                            pairKey: shape,
+                            shapes: [shape],
+                            label: shape
+                        });
+                    });
+                } else {
+                    // Medium (2 shapes) & Hard (outer + nested inner shape):
+                    // Generate distinct shape pairs [shapeA, shapeB]
+                    const shuffledPrimary = shuffleArray(SHAPES);
+                    let idx = 0;
+
+                    while (pairConfigs.length < numPairs) {
+                        const s1 = shuffledPrimary[idx % shuffledPrimary.length];
+                        const otherShapes = SHAPES.filter((s) => s !== s1);
+                        const s2 = otherShapes[Math.floor(Math.random() * otherShapes.length)];
+                        const key = `${s1}+${s2}`;
+
+                        if (!usedKeys.has(key)) {
+                            usedKeys.add(key);
+                            pairConfigs.push({
+                                pairKey: key,
+                                shapes: [s1, s2],
+                                label: difficulty === 'hard' ? `${s2} inside ${s1}` : `${s1} and ${s2}`
+                            });
+                        }
+                        idx++;
+                    }
+                }
+
+                // Helper: squared Euclidean distance between two grid indices
+                const getDistSq = (idxA, idxB) => {
+                    const rA = Math.floor(idxA / gridCols);
+                    const cA = idxA % gridCols;
+                    const rB = Math.floor(idxB / gridCols);
+                    const cB = idxB % gridCols;
+                    return (rA - rB) ** 2 + (cA - cB) ** 2;
+                };
+
+                // Half of the pairs are placed as far apart as possible;
+                // the remaining half are randomly spread across the remaining slots.
+                const totalSlots = gridRows * gridCols;
+                const farPairsCount = Math.ceil(numPairs / 2);
+                let bestLayout = null;
+                let bestFarMinDist = -1;
+                let bestFarTotalDist = -1;
+
+                for (let attempt = 0; attempt < 60; attempt++) {
+                    const available = shuffleArray(Array.from({ length: totalSlots }, (_, i) => i));
+                    const candidateDeck = new Array(totalSlots);
+                    const shuffledPairs = shuffleArray(pairConfigs);
+                    let farMinDistSq = Infinity;
+                    let farTotalDistSq = 0;
+
+                    for (let p = 0; p < shuffledPairs.length; p++) {
+                        const pos1 = available.pop();
+                        let pos2;
+
+                        if (p < farPairsCount) {
+                            // First half: pick the remaining slot farthest from pos1
+                            let farthestIdx = 0;
+                            let maxDistSq = -1;
+                            for (let j = 0; j < available.length; j++) {
+                                const dSq = getDistSq(pos1, available[j]);
+                                if (dSq > maxDistSq) {
+                                    maxDistSq = dSq;
+                                    farthestIdx = j;
+                                }
+                            }
+                            pos2 = available[farthestIdx];
+                            available.splice(farthestIdx, 1);
+
+                            farMinDistSq = Math.min(farMinDistSq, maxDistSq);
+                            farTotalDistSq += maxDistSq;
+                        } else {
+                            // Second half: randomly spread apart across remaining slots
+                            pos2 = available.pop();
+                        }
+
+                        const cfg = shuffledPairs[p];
+                        const redFirst = Math.random() < 0.5;
+                        candidateDeck[pos1] = { ...cfg, color: redFirst ? 'red' : 'green' };
+                        candidateDeck[pos2] = { ...cfg, color: redFirst ? 'green' : 'red' };
+                    }
+
+                    if (
+                        farMinDistSq > bestFarMinDist ||
+                        (farMinDistSq === bestFarMinDist && farTotalDistSq > bestFarTotalDist)
+                    ) {
+                        bestFarMinDist = farMinDistSq;
+                        bestFarTotalDist = farTotalDistSq;
+                        bestLayout = candidateDeck;
+                    }
+                }
+
+                return bestLayout;
+            }
+
+            /**
+             * Fisher-Yates shuffle helper for true unbiased card randomization.
+             */
+            function shuffleArray(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            /**
+             * Returns crisp SVG markup for any of the 18 supported shapes.
+             * @param {string} shape - Shape identifier
+             * @param {string} fill - Hex fill color
+             * @param {string} [stroke='none'] - Optional stroke color
+             */
+            function getShapeSVG(shape, fill, stroke = 'none') {
+                const strokeAttrs = stroke !== 'none'
+                    ? `stroke="${stroke}" stroke-width="5" stroke-linejoin="round"`
+                    : '';
+
+                const shapesMap = {
+                    triangle: `<polygon points="50,10 92,86 8,86" fill="${fill}" ${strokeAttrs} />`,
+                    circle: `<circle cx="50" cy="50" r="40" fill="${fill}" ${strokeAttrs} />`,
+                    oval: `<ellipse cx="50" cy="50" rx="28" ry="42" fill="${fill}" ${strokeAttrs} />`,
+                    square: `<rect x="14" y="14" width="72" height="72" rx="6" fill="${fill}" ${strokeAttrs} />`,
+                    star: `<polygon points="50,8 62,36 93,39 69,59 76,90 50,73 24,90 31,59 7,39 38,36" fill="${fill}" ${strokeAttrs} />`,
+                    diamond: `<polygon points="50,8 88,50 50,92 12,50" fill="${fill}" ${strokeAttrs} />`,
+                    parallelogram: `<polygon points="28,18 92,18 72,82 8,82" fill="${fill}" ${strokeAttrs} />`,
+                    pentagon: `<polygon points="50,10 90,39 75,86 25,86 10,39" fill="${fill}" ${strokeAttrs} />`,
+                    hexagon: `<polygon points="50,8 87,29 87,71 50,92 13,71 13,29" fill="${fill}" ${strokeAttrs} />`,
+                    crescent: `<path d="M68,14 A38,38 0 1,0 68,86 A29,29 0 1,1 68,14 Z" fill="${fill}" ${strokeAttrs} />`,
+                    rabbit: `<path d="M36,42 C32,18 26,8 32,8 C38,8 44,22 46,38 C49,37 51,37 54,38 C56,22 62,8 68,8 C74,8 68,18 64,42 C74,47 79,57 79,68 C79,83 66,92 50,92 C34,92 21,83 21,68 C21,57 26,47 36,42 Z" fill="${fill}" ${strokeAttrs} />`,
+                    semicircle: `<path d="M10,68 A40,40 0 0,1 90,68 Z" fill="${fill}" ${strokeAttrs} />`,
+                    heart: `<path d="M50,86 C50,86 12,60 12,34 C12,20 23,11 35,11 C43,11 48,16 50,21 C52,16 57,11 65,11 C77,11 88,20 88,34 C88,60 50,86 50,86 Z" fill="${fill}" ${strokeAttrs} />`,
+                    house: `<path d="M50,10 L90,46 L78,46 L78,88 L22,88 L22,46 L10,46 Z" fill="${fill}" ${strokeAttrs} />`,
+                    cone: `<path d="M50,10 L84,74 A34,12 0 0,1 16,74 Z" fill="${fill}" ${strokeAttrs} />`,
+                    donut: `<path fill-rule="evenodd" d="M50,10 A40,40 0 1,0 50,90 A40,40 0 1,0 50,10 Z M50,33 A17,17 0 1,1 50,67 A17,17 0 1,1 50,33 Z" fill="${fill}" ${strokeAttrs} />`,
+                    target: `<circle cx="50" cy="50" r="40" fill="none" stroke="${fill}" stroke-width="10" /><circle cx="50" cy="50" r="22" fill="none" stroke="${fill}" stroke-width="8" /><circle cx="50" cy="50" r="8" fill="${fill}" />`,
+                    cross: `<path d="M36,12 H64 V36 H88 V64 H64 V88 H36 V64 H12 V36 H36 Z" fill="${fill}" ${strokeAttrs} />`
+                };
+
+                const innerMarkup = shapesMap[shape] || shapesMap.circle;
+                return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">${innerMarkup}</svg>`;
+            }
+
+            /**
+             * Dynamically calculates card dimensions so the grid fits cleanly inside
+             * any desktop or mobile viewport without overflow.
+             */
+            function updateResponsiveBoardSizing() {
+                const isMobile = window.innerWidth <= 600;
+                const gap = isMobile ? 7 : 12;
+                const horizontalPadding = isMobile ? 28 : 48;
+                const headerReserve = isMobile ? 135 : 155;
+
+                const availWidth = Math.max(260, window.innerWidth - horizontalPadding);
+                const availHeight = Math.max(300, window.innerHeight - headerReserve);
+
+                const maxCardW = (availWidth - gap * (cols - 1)) / cols;
+                const maxCardH = (availHeight - gap * (rows - 1)) / rows;
+
+                // Maintain playing card aspect ratio (~1 : 1.38)
+                const ratio = 1.38;
+                let cardW = Math.min(maxCardW, maxCardH / ratio, 124);
+                cardW = Math.max(42, Math.floor(cardW));
+                const cardH = Math.floor(cardW * ratio);
+
+                document.documentElement.style.setProperty('--card-width', `${cardW}px`);
+                document.documentElement.style.setProperty('--card-height', `${cardH}px`);
+                boardEl.style.gridTemplateColumns = `repeat(${cols}, ${cardW}px)`;
+            }
+
+            /**
+             * Builds the bottom-left stacked R/L suppression check HTML.
+             * R is always the opposite color of the card's main/outer shape,
+             * and L matches the card's main/outer shape color.
+             * @param {string} mainColor - 'red' or 'green'
+             */
+            function renderSuppressionCheck(mainColor) {
+                const rColorClass = mainColor === 'red' ? 'is-green' : 'is-red';
+                const lColorClass = mainColor === 'red' ? 'is-red' : 'is-green';
+                return `
+                    <div class="suppression-check" aria-hidden="true">
+                        <div class="supp-box ${rColorClass}">R</div>
+                        <div class="supp-box ${lColorClass}">L</div>
+                    </div>
+                `;
+            }
+
+            /**
+             * Builds the inner HTML of a card's front face according to difficulty.
+             */
+            function renderCardFrontContent(cardData) {
+                const mainColor = cardData.color;
+                const oppositeColor = mainColor === 'red' ? 'green' : 'red';
+                const mainHex = COLORS[mainColor];
+                const oppositeHex = COLORS[oppositeColor];
+
+                const primarySvg = getShapeSVG(cardData.shapes[0], mainHex);
+                const suppressionHtml = renderSuppressionCheck(mainColor);
+
+                if (selectedDifficulty === 'easy') {
+                    return `
+                        <div class="center-graphic layout-easy">
+                            <div class="shape-slot">${primarySvg}</div>
+                        </div>
+                        ${suppressionHtml}
+                    `;
+                }
+
+                if (selectedDifficulty === 'medium') {
+                    const secondSvg = getShapeSVG(cardData.shapes[1], mainHex);
+                    return `
+                        <div class="center-graphic layout-medium">
+                            <div class="shape-slot">${primarySvg}</div>
+                            <div class="shape-slot">${secondSvg}</div>
+                        </div>
+                        ${suppressionHtml}
+                    `;
+                }
+
+                // Hard: Outer shape in mainColor + Inner nested shape in oppositeColor
+                const innerSvg = getShapeSVG(cardData.shapes[1], oppositeHex, '#ffffff');
+                return `
+                    <div class="center-graphic layout-hard">
+                        <div class="outer-slot">${primarySvg}</div>
+                        <div class="inner-slot">${innerSvg}</div>
+                    </div>
+                    ${suppressionHtml}
+                `;
+            }
+
+            /**
+             * Timer helpers
+             */
+            function formatTime(totalSec) {
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+
+            function startTimer() {
+                stopTimer();
+                secondsElapsed = 0;
+                timerDisplayEl.textContent = '0:00';
+                timerInterval = setInterval(() => {
+                    secondsElapsed++;
+                    timerDisplayEl.textContent = formatTime(secondsElapsed);
+                }, 1000);
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            /**
+             * Starts or restarts a game with the currently selected grid & difficulty.
+             */
+            function startGame() {
+                try {
+                    const [r, c] = selectedGrid.split('x').map(Number);
+                    rows = r;
+                    cols = c;
+                    totalPairs = (rows * cols) / 2;
+
+                    // Switch screens
+                    setupScreen.classList.add('hidden');
+                    gameScreen.classList.remove('hidden');
+                    winOverlay.classList.remove('visible');
+
+                    // Reset state
+                    flippedCards = [];
+                    matchedPairs = 0;
+                    moves = 0;
+                    lockBoard = false;
+
+                    // Update HUD
+                    const diffCap = selectedDifficulty.charAt(0).toUpperCase() + selectedDifficulty.slice(1);
+                    activeModeBadge.textContent = `${rows}×${cols} • ${diffCap}`;
+                    moveCountEl.textContent = '0';
+                    matchCountEl.textContent = '0';
+                    totalPairsEl.textContent = totalPairs;
+
+                    updateResponsiveBoardSizing();
+                    startTimer();
+
+                    // Build & render deck with maximum pair separation
+                    deck = createDeck(totalPairs, selectedDifficulty, rows, cols);
+                    boardEl.innerHTML = '';
+
+                    deck.forEach((cardData, index) => {
+                        const cardEl = document.createElement('div');
+                        cardEl.classList.add('card');
+                        cardEl.dataset.pairKey = cardData.pairKey;
+                        cardEl.dataset.color = cardData.color;
+                        cardEl.dataset.label = cardData.label;
+                        cardEl.dataset.index = index;
+                        cardEl.setAttribute('role', 'button');
+                        cardEl.setAttribute('tabindex', '0');
+                        cardEl.setAttribute('aria-label', 'Face-down playing card');
+
+                        cardEl.innerHTML = `
+                            <div class="card-face card-back">
+                                <div class="card-back-pattern">
+                                    <div class="card-back-emblem"></div>
+                                </div>
+                            </div>
+                            <div class="card-face card-front">
+                                ${renderCardFrontContent(cardData)}
+                            </div>
+                        `;
+
+                        cardEl.addEventListener('click', () => handleCardFlip(cardEl));
+                        cardEl.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleCardFlip(cardEl);
+                            }
+                        });
+
+                        boardEl.appendChild(cardEl);
+                    });
+                } catch (err) {
+                    console.error('Error starting game:', err);
+                }
+            }
+
+            /**
+             * Returns to the Setup Menu screen.
+             */
+            function showSetupMenu() {
+                stopTimer();
+                winOverlay.classList.remove('visible');
+                gameScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+            }
+
+            /**
+             * Handles flipping a card face-up.
+             */
+            function handleCardFlip(cardEl) {
+                if (lockBoard) return;
+                if (cardEl.classList.contains('flipped')) return;
+                if (cardEl.classList.contains('matched')) return;
+
+                cardEl.classList.add('flipped');
+                cardEl.setAttribute('aria-label', `${cardEl.dataset.color} ${cardEl.dataset.label}`);
+                flippedCards.push(cardEl);
+
+                if (flippedCards.length === 2) {
+                    moves++;
+                    moveCountEl.textContent = moves;
+                    checkForMatch();
+                }
+            }
+
+            /**
+             * Evaluates whether the two flipped cards share the exact same pairKey.
+             */
+            function checkForMatch() {
+                const [firstCard, secondCard] = flippedCards;
+                const isMatch = firstCard.dataset.pairKey === secondCard.dataset.pairKey;
+
+                if (isMatch) {
+                    firstCard.classList.add('matched');
+                    secondCard.classList.add('matched');
+                    flippedCards = [];
+                    matchedPairs++;
+                    matchCountEl.textContent = matchedPairs;
+
+                    if (matchedPairs === totalPairs) {
+                        stopTimer();
+                        setTimeout(() => {
+                            finalPairsEl.textContent = totalPairs;
+                            finalMovesEl.textContent = moves;
+                            finalTimeEl.textContent = formatTime(secondsElapsed);
+                            winOverlay.classList.add('visible');
+                        }, 550);
+                    }
+                } else {
+                    lockBoard = true;
+                    setTimeout(() => {
+                        firstCard.classList.remove('flipped');
+                        secondCard.classList.remove('flipped');
+                        firstCard.setAttribute('aria-label', 'Face-down playing card');
+                        secondCard.setAttribute('aria-label', 'Face-down playing card');
+                        flippedCards = [];
+                        lockBoard = false;
+                    }, 900);
+                }
+            }
+
+            // Setup Menu Event Listeners
+            gridSelect.addEventListener('change', (e) => {
+                selectedGrid = e.target.value;
+            });
+
+            diffButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    diffButtons.forEach((b) => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-checked', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-checked', 'true');
+                    selectedDifficulty = btn.dataset.difficulty;
+                });
+            });
+
+            startGameBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', startGame);
+            playAgainBtn.addEventListener('click', startGame);
+            openMenuBtn.addEventListener('click', showSetupMenu);
+            winMenuBtn.addEventListener('click', showSetupMenu);
+
+            // Recompute card dimensions dynamically if viewport resizes
+            window.addEventListener('resize', () => {
+                if (!gameScreen.classList.contains('hidden')) {
+                    updateResponsiveBoardSizing();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
